@@ -2,7 +2,7 @@
  * @Author: lzx 1245634367@qq.com
  * @Date: 2026-08-03 22:40:22
  * @LastEditors: 17630921248 1245634367@qq.com
- * @LastEditTime: 2026-08-07 14:21:33
+ * @LastEditTime: 2026-09-02 14:25:43
  * @FilePath: \feishu-work-web\server\src\modules\report\report.service.ts
  * @Description: Fuck Bug
  * 微信：lizx2066
@@ -393,18 +393,19 @@ export class ReportService {
       orderBy: [{ reportDate: 'desc' }, { id: 'desc' }],
       take: 10000,
     });
-    const rows = items.map((r) => ({
-      项目: r.project?.name || '',
-      报工日期: r.reportDate.toISOString().slice(0, 10),
-      '普通时长(小时)': Number(r.normalHours),
-      '加班时长(小时)': Number(r.overtimeHours),
-      '总时长(小时)': Number(r.totalHours),
-      类型: r.isHoliday ? '节假日' : '工作日',
-      状态: this.statusText(r.status),
-      报工人: r.userName || r.userOpenId,
-      备注: r.remark || '',
-      驳回原因: r.rejectReason || '',
-    }));
+    const rows = items.map(r => ({
+			项目编号: r.project?.contractNo || '',
+			项目: r.project?.name || '',
+			报工日期: r.reportDate.toISOString().slice(0, 10),
+			'普通时长(小时)': Number(r.normalHours),
+			'加班时长(小时)': Number(r.overtimeHours),
+			'总时长(小时)': Number(r.totalHours),
+			类型: r.isHoliday ? '节假日' : '工作日',
+			状态: this.statusText(r.status),
+			报工人: r.userName || r.userOpenId,
+			备注: r.remark || '',
+			驳回原因: r.rejectReason || '',
+		}));
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(rows);
     ws['!cols'] = [{ wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 24 }, { wch: 24 }];

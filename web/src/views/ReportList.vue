@@ -2,7 +2,7 @@
  * @Author: lzx 1245634367@qq.com
  * @Date: 2026-08-03 22:44:57
  * @LastEditors: 17630921248 1245634367@qq.com
- * @LastEditTime: 2026-08-07 14:30:00
+ * @LastEditTime: 2026-09-02 14:30:08
  * @FilePath: \feishu-work-web\web\src\views\ReportList.vue
  * @Description: Fuck Bug
  * 微信：lizx2066
@@ -18,7 +18,8 @@
         </div>
         <div class="overview-actions">
           <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
-          <t-button v-if="auth.isAdmin" theme="default" variant="outline" :loading="exporting" @click="doExport">导出 Excel</t-button>
+          <t-button v-if="auth.isAdmin" theme="default" variant="outline" :loading="exporting" @click="doExport">导出
+            Excel</t-button>
           <t-button theme="primary" shape="round" @click="router.push('/reports/new')">+ 报工</t-button>
         </div>
       </div>
@@ -51,18 +52,24 @@
         <t-select v-model="filters.status" placeholder="状态" clearable style="width: 130px" @change="load">
           <t-option v-for="o in statusOptions" :key="o.value" :value="o.value" :label="o.label" />
         </t-select>
-        <t-date-picker v-model="filters.startDate" format="YYYY-MM-DD" placeholder="开始日期" clearable style="width: 150px" @change="load" />
-        <t-date-picker v-model="filters.endDate" format="YYYY-MM-DD" placeholder="结束日期" clearable style="width: 150px" @change="load" />
+        <t-date-picker v-model="filters.startDate" format="YYYY-MM-DD" placeholder="开始日期" clearable style="width: 150px"
+          @change="load" />
+        <t-date-picker v-model="filters.endDate" format="YYYY-MM-DD" placeholder="结束日期" clearable style="width: 150px"
+          @change="load" />
         <t-button theme="primary" @click="load">查询</t-button>
         <t-button theme="default" variant="outline" @click="resetFilters">重置</t-button>
       </div>
 
       <div class="quick-filters">
         <span class="quick-label">快捷筛选</span>
-        <t-button size="small" variant="outline" :theme="filters.status === 1 ? 'primary' : 'default'" @click="setStatusFilter(1)">审批中</t-button>
-        <t-button size="small" variant="outline" :theme="filters.status === 2 ? 'primary' : 'default'" @click="setStatusFilter(2)">已通过</t-button>
-        <t-button size="small" variant="outline" :theme="filters.status === 3 ? 'primary' : 'default'" @click="setStatusFilter(3)">已驳回</t-button>
-        <t-button size="small" variant="outline" :theme="filters.status === 4 ? 'primary' : 'default'" @click="setStatusFilter(4)">已撤销</t-button>
+        <t-button size="small" variant="outline" :theme="filters.status === 1 ? 'primary' : 'default'"
+          @click="setStatusFilter(1)">审批中</t-button>
+        <t-button size="small" variant="outline" :theme="filters.status === 2 ? 'primary' : 'default'"
+          @click="setStatusFilter(2)">已通过</t-button>
+        <t-button size="small" variant="outline" :theme="filters.status === 3 ? 'primary' : 'default'"
+          @click="setStatusFilter(3)">已驳回</t-button>
+        <t-button size="small" variant="outline" :theme="filters.status === 4 ? 'primary' : 'default'"
+          @click="setStatusFilter(4)">已撤销</t-button>
       </div>
     </div>
 
@@ -86,14 +93,19 @@
           <span class="card-hours">总 {{ row.totalHours }}h</span>
         </div>
         <div class="card-info">
-          <div class="info-row"><span class="info-label">普通/加班</span><span class="info-value">{{ row.normalHours }} / {{ row.overtimeHours }} h</span></div>
-          <div class="info-row"><span class="info-label">类型</span><span class="info-value">{{ row.isHoliday ? '节假日' : '工作日' }}</span></div>
-          <div class="info-row"><span class="info-label">报工人</span><span class="info-value">{{ row.userName || '-' }}</span></div>
-          <div v-if="row.status === 3" class="info-row"><span class="info-label">驳回原因</span><span class="info-value">{{ row.rejectReason || '-' }}</span></div>
+          <div class="info-row"><span class="info-label">普通/加班</span><span class="info-value">{{ row.normalHours }} / {{
+            row.overtimeHours }} h</span></div>
+          <div class="info-row"><span class="info-label">类型</span><span class="info-value">{{ row.isHoliday ? '节假日' :
+              '工作日' }}</span></div>
+          <div class="info-row"><span class="info-label">报工人</span><span class="info-value">{{ row.userName || '-'
+              }}</span></div>
+          <div v-if="row.status === 3" class="info-row"><span class="info-label">驳回原因</span><span class="info-value">{{
+            row.rejectReason || '-' }}</span></div>
         </div>
         <div class="card-actions">
           <t-button v-if="row.status === 1" theme="primary" variant="text" size="small" @click="edit(row)">编辑</t-button>
-          <t-button v-if="row.status === 1" theme="danger" variant="text" size="small" @click="remove(row)">撤销</t-button>
+          <t-button v-if="row.status === 1" theme="danger" variant="text" size="small"
+            @click="remove(row)">撤销</t-button>
         </div>
       </div>
       <t-empty v-if="!loading && rows.length === 0" description="暂无报工数据" />
@@ -149,6 +161,7 @@ function dateText(v: any) {
 }
 
 const columns = [
+  // { colKey: 'contractNo', title: '项目编号', width: 150, cell: (h: any, { row }: any) => row?.project?.contractNo || '-' },
   {
     colKey: 'project.name',
     title: '项目',
@@ -416,6 +429,7 @@ onMounted(async () => {
   text-decoration: none;
   font-weight: 500;
 }
+
 .name-link:hover {
   text-decoration: underline;
 }
@@ -423,6 +437,7 @@ onMounted(async () => {
 .table-card :deep(.t-table) {
   min-width: 1000px;
 }
+
 .table-card :deep(.t-table__content) {
   overflow-x: auto;
 }
@@ -522,28 +537,36 @@ onMounted(async () => {
     flex-direction: column;
     align-items: stretch;
   }
+
   .overview-actions {
     justify-content: space-between;
   }
+
   .page-title {
     font-size: 22px;
   }
+
   .metrics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .toolbar > * {
+
+  .toolbar>* {
     flex: 1 1 40%;
   }
+
   .quick-label {
     width: 100%;
     margin-bottom: 2px;
   }
+
   .desktop-only {
     display: none;
   }
+
   .mobile-cards {
     display: flex;
   }
+
   .pager {
     justify-content: center;
   }
