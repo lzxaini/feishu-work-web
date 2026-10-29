@@ -9,49 +9,38 @@
 -->
 <template>
   <div class="project-list">
-    <div class="surface-card overview-card">
+    <div class="page-head">
+      <button class="back-link" type="button" @click="router.push('/')">← 返回首页</button>
       <div class="overview-top">
         <div>
-          <p class="overview-kicker">PROJECT DASHBOARD</p>
+          <p class="overview-kicker">PROJECTS</p>
           <h1 class="page-title">项目管理</h1>
-          <p class="overview-sub">集中管理研发项目的计划、成本、负责人和执行状态</p>
+          <p class="overview-sub">查看项目状态与负责人，快速找到需要处理的项目。</p>
         </div>
         <div class="overview-actions">
-          <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
-          <t-button v-if="auth.isAdmin" theme="primary" shape="round" @click="router.push('/projects/new')">新建项目</t-button>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <div class="metric-label">项目总数</div>
-          <div class="metric-value">{{ total }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">进行中</div>
-          <div class="metric-value">{{ activeCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">已完成</div>
-          <div class="metric-value">{{ completedCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">紧急优先级</div>
-          <div class="metric-value">{{ urgentCount }}</div>
+          <t-button v-if="auth.isAdmin" theme="primary" @click="router.push('/projects/new')">＋ 新建项目</t-button>
         </div>
       </div>
     </div>
 
+    <div class="metrics-grid">
+      <div class="metric-item"><span class="metric-label">符合条件的项目</span><strong class="metric-value">{{ total }}</strong></div>
+      <div class="metric-item"><span class="metric-label">本页进行中</span><strong class="metric-value">{{ activeCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">本页已完成</span><strong class="metric-value">{{ completedCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">本页紧急项目</span><strong class="metric-value">{{ urgentCount }}</strong></div>
+    </div>
+
     <div class="surface-card filter-card">
+      <div class="filter-head"><div><h2>筛选项目</h2><span>按名称、状态和优先级查找</span></div><span>共 {{ total }} 项</span></div>
       <div class="toolbar">
-        <t-input v-model="keyword" placeholder="搜索项目名称/合同编号" clearable style="width: 260px" @enter="load" />
-        <t-select v-model="status" placeholder="状态" clearable style="width: 140px" @change="load">
+        <t-input v-model="keyword" placeholder="搜索项目名称/合同编号" clearable style="width: 260px" @enter="applyFilters" />
+        <t-select v-model="status" placeholder="状态" clearable style="width: 140px" @change="applyFilters">
           <t-option v-for="o in statusOptions" :key="o.value" :value="o.value" :label="o.label" />
         </t-select>
-        <t-select v-model="priority" placeholder="优先级" clearable style="width: 140px" @change="load">
+        <t-select v-model="priority" placeholder="优先级" clearable style="width: 140px" @change="applyFilters">
           <t-option v-for="o in priorityOptions" :key="o.value" :value="o.value" :label="o.label" />
         </t-select>
-        <t-button theme="primary" @click="load">查询</t-button>
+        <t-button theme="primary" @click="applyFilters">查询</t-button>
         <t-button theme="default" variant="outline" @click="resetFilters">重置</t-button>
       </div>
 
@@ -60,8 +49,8 @@
         <t-button size="small" variant="outline" :theme="status === 1 ? 'primary' : 'default'" @click="setStatusFilter(1)">进行中</t-button>
         <t-button size="small" variant="outline" :theme="status === 2 ? 'primary' : 'default'" @click="setStatusFilter(2)">已完成</t-button>
         <t-button size="small" variant="outline" :theme="status === 3 ? 'primary' : 'default'" @click="setStatusFilter(3)">已取消</t-button>
-        <t-button size="small" variant="outline" :theme="status === 3 ? 'primary' : 'default'" @click="setStatusFilter(4)">已暂停</t-button>
-        <t-button size="small" variant="outline" :theme="status === 3 ? 'primary' : 'default'" @click="setStatusFilter(5)">已失败</t-button>
+        <t-button size="small" variant="outline" :theme="status === 4 ? 'primary' : 'default'" @click="setStatusFilter(4)">已暂停</t-button>
+        <t-button size="small" variant="outline" :theme="status === 5 ? 'primary' : 'default'" @click="setStatusFilter(5)">已失败</t-button>
         <t-button size="small" variant="outline" :theme="priority === 1 ? 'primary' : 'default'" @click="setPriorityFilter(1)">紧急</t-button>
         <t-button size="small" variant="outline" :theme="priority === 2 ? 'primary' : 'default'" @click="setPriorityFilter(2)">优先</t-button>
         <t-button size="small" variant="outline" :theme="priority === 3 ? 'primary' : 'default'" @click="setPriorityFilter(3)">普通</t-button>
@@ -71,7 +60,7 @@
     <div class="surface-card table-card desktop-only">
       <div class="table-head">
         <div class="table-title">项目列表</div>
-        <div class="table-tip">共 {{ total }} 项，当前第 {{ page }} 页</div>
+        <div class="table-tip">第 {{ page }} 页 · 每页 {{ pageSize }} 项</div>
       </div>
       <t-table :data="rows" :columns="columns" :loading="loading" row-key="id" hover table-layout="fixed" />
     </div>
@@ -253,6 +242,11 @@ function onPageChange(pageInfo: any) {
   load();
 }
 
+function applyFilters() {
+  page.value = 1;
+  load();
+}
+
 function resetFilters() {
   keyword.value = '';
   status.value = undefined;
@@ -289,264 +283,3 @@ function remove(row: any) {
 
 onMounted(load);
 </script>
-
-<style scoped>
-.project-list {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.overview-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
-  border-color: #d9e6f7;
-  overflow: hidden;
-}
-
-.overview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.overview-kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #6e6e73;
-}
-
-.overview-sub {
-  margin: 6px 0 0;
-  color: #6e6e73;
-  font-size: 14px;
-}
-
-.overview-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn {
-  margin-left: -8px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  margin: 0;
-}
-
-.metrics-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metric-item {
-  background: #ffffff;
-  border: 1px solid #e7edf6;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #6e6e73;
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-}
-
-.filter-card {
-  padding-top: 16px;
-  padding-bottom: 16px;
-}
-
-.toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.quick-filters {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.quick-label {
-  color: #6e6e73;
-  font-size: 13px;
-}
-
-.table-card {
-  padding: 12px;
-}
-
-.table-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.table-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.table-tip {
-  font-size: 12px;
-  color: #86868b;
-}
-
-.table-card :deep(.t-table) {
-  min-width: 1000px;
-}
-.table-card :deep(.t-table__content) {
-  overflow-x: auto;
-}
-
-.name-link {
-  color: #0066cc;
-  cursor: pointer;
-  text-decoration: none;
-  font-weight: 500;
-}
-.name-link:hover {
-  text-decoration: underline;
-}
-
-.pager {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* 移动端卡片列表 */
-.mobile-cards {
-  display: none;
-  flex-direction: column;
-  gap: 10px;
-}
-.project-card {
-  padding: 14px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  border-color: #e7edf6;
-}
-.project-card:active {
-  transform: scale(0.99);
-}
-.project-card:hover {
-  border-color: #bfd5f1;
-  box-shadow: 0 8px 18px rgba(11, 53, 102, 0.08);
-}
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.card-name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #1d1d1f;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.card-date {
-  font-size: 13px;
-  color: #86868b;
-}
-.card-info {
-  border-top: 1px solid #edf1f7;
-  padding-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.info-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
-  color: #1d1d1f;
-}
-.info-label {
-  flex-shrink: 0;
-  width: 68px;
-  color: #86868b;
-}
-.info-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: calc(100% - 72px);
-}
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-@media (max-width: 720px) {
-  .overview-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .overview-actions {
-    justify-content: space-between;
-  }
-  .page-title {
-    font-size: 22px;
-  }
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .toolbar > * {
-    flex: 1 1 40%;
-  }
-  .quick-label {
-    width: 100%;
-    margin-bottom: 2px;
-  }
-  .desktop-only {
-    display: none;
-  }
-  .mobile-cards {
-    display: flex;
-  }
-  .pager {
-    justify-content: center;
-  }
-}
-</style>
-

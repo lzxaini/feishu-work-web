@@ -1,0 +1,287 @@
+/* 报工管理、报工统计、项目、审批、日历与系统设置页共用的管理页布局。 */
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 16px 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .page-head { padding-bottom: 4px; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .back-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #728293;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .back-link:hover { color: #0066cc; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .overview-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .overview-kicker {
+  margin: 0 0 7px;
+  color: #7890a4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .page-title {
+  margin: 0;
+  color: #1b2d41;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .overview-sub {
+  margin: 8px 0 0;
+  color: #788898;
+  font-size: 14px;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  overflow: hidden;
+  border: 1px solid #e2e8ed;
+  border-radius: 16px;
+  background: #fff;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px 24px;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item + .metric-item { border-left: 1px solid #edf0f2; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-label { color: #8392a0; font-size: 12px; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-value {
+  color: #263d53;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item:first-child .metric-value { color: #0066cc; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-value small {
+  margin-left: 4px;
+  color: #8a9aa8;
+  font-size: 13px;
+  font-weight: 500;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-value.text-value { font-size: 20px; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .surface-card {
+  border-color: #e2e8ed;
+  border-radius: 16px;
+  box-shadow: 0 8px 26px #1a354908;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .table-wrap { overflow-x: auto; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .t-table__header th { background: #f7f9fb; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.report-list .filter-card,.project-list .filter-card,.calendar-page .add-card { padding: 21px 24px 18px; }
+.report-list .filter-head,.project-list .filter-head,.calendar-page .add-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 17px;
+}
+.report-list .filter-head h2,.project-list .filter-head h2,.calendar-page .add-title { margin: 0; color: #26394d; font-size: 16px; font-weight: 700; }
+.report-list .filter-head span,.project-list .filter-head span,.calendar-page .add-head span { color: #94a1ad; font-size: 12px; }
+.report-list .quick-filters,.project-list .quick-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f2;
+}
+.report-list .quick-label,.project-list .quick-label { margin-right: 6px; color: #8594a2; font-size: 12px; }
+.report-list .quick-filters .t-button,.project-list .quick-filters .t-button { border-radius: 7px; }
+.calendar-page .add-tip { margin: 12px 0 0; color: #8292a0; font-size: 12px; }
+
+:is(.report-list,.project-list,.approval-page,.calendar-page) .table-card { padding: 20px 22px 14px; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+:is(.report-list,.project-list,.approval-page,.calendar-page) .table-title { color: #26394d; font-size: 16px; font-weight: 700; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .table-tip { color: #96a3ae; font-size: 12px; }
+.report-list .table-card .t-table,.project-list .table-card .t-table { min-width: 1000px; }
+.approval-page .table-card .t-table { min-width: 900px; }
+.calendar-page .table-card .t-table { min-width: 600px; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .name-link { color: #0066cc; cursor: pointer; text-decoration: none; font-weight: 600; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .name-link:hover { text-decoration: underline; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .mobile-cards { display: none; flex-direction: column; gap: 11px; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) :is(.report-card,.project-card,.approval-card,.rule-card) {
+  padding: 17px 18px 14px;
+  border-radius: 14px;
+}
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #26394d;
+  font-size: 16px;
+  font-weight: 700;
+}
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-meta { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-date { color: #7f8f9d; font-size: 12px; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-hours { margin-left: auto; color: #244d71; font-size: 16px; font-weight: 700; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-info {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px 12px;
+  padding: 13px 0;
+  border-top: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f2;
+}
+:is(.report-list,.project-list,.approval-page,.calendar-page) .info-row { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .info-label { color: #9ba7b1; font-size: 11px; }
+:is(.report-list,.project-list,.approval-page,.calendar-page) .info-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #33485b;
+  font-size: 12px;
+}
+:is(.report-list,.project-list,.approval-page,.calendar-page) .card-actions { display: flex; justify-content: flex-end; gap: 4px; padding-top: 8px; }
+.project-list .project-card { cursor: pointer; }
+.calendar-page .rule-card .card-name { margin-top: 8px; font-size: 13px; font-weight: 500; color: #7f8f9d; }
+
+.settings-page .section-card { padding: 24px 27px; }
+.settings-page .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 19px; }
+.settings-page .card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: #35617f;
+  background: #edf4f8;
+  font-size: 15px;
+  font-weight: 700;
+}
+.settings-page .card-title { color: #26394d; font-size: 17px; font-weight: 700; }
+.settings-page .card-desc { margin-top: 3px; color: #8b99a6; font-size: 12px; }
+.settings-page .tip,.settings-page .config-help { color: #8594a2; font-size: 12px; }
+.settings-page .config-help { margin-top: 10px; }
+.settings-page .config-group + .config-group { margin-top: 20px; }
+.settings-page .config-group-title {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf0f2;
+  color: #536b80;
+  font-size: 13px;
+  font-weight: 700;
+}
+.settings-page .config-row {
+  display: grid;
+  grid-template-columns: 170px 150px minmax(0,1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f2f4f6;
+}
+.settings-page .config-label { color: #26394d; font-size: 13px; font-weight: 600; }
+.settings-page .config-hint { color: #8b99a6; font-size: 12px; line-height: 1.5; }
+.settings-page .config-actions { display: flex; justify-content: flex-end; margin-top: 22px; }
+
+.report-list .overview-actions { display: flex; gap: 10px; flex: none; }
+.report-list .overview-actions .t-button--theme-primary { background: #0066cc; border-color: #0066cc; }
+.report-list .filter-head .filter-count { white-space: nowrap; color: #6f8396; }
+.report-list .toolbar { margin-bottom: 15px; }
+.report-list .quick-filters { margin-top: 0; }
+.report-list .table-card .t-table__content { overflow-x: auto; }
+.report-list .report-card .card-meta { justify-content: space-between; }
+.report-list .report-card .card-name { color: #0066cc; cursor: pointer; }
+.report-list .pager { margin-top: 1px; }
+
+.stats-page .section-card { padding: 24px 27px; }
+.stats-page .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 19px; }
+.stats-page .card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #edf4f8;
+  color: #35617f;
+  font-size: 15px;
+  font-weight: 700;
+}
+.stats-page .card-title { color: #26394d; font-size: 17px; font-weight: 700; }
+.stats-page .card-desc { margin-top: 3px; color: #8b99a6; font-size: 12px; }
+.stats-page .range-sep { color: #8b99a6; font-size: 12px; }
+.stats-page .spacer { flex: 1; }
+.stats-page .table-wrap { margin-top: 20px; }
+.stats-page .table-wrap .t-table { min-width: 750px; }
+.stats-page .remind-form { display: flex; flex-direction: column; gap: 14px; }
+.stats-page .remind-row { display: flex; align-items: center; gap: 12px; }
+.stats-page .remind-label { flex: none; width: 72px; color: #26394d; font-size: 13px; }
+.stats-page .remind-tip { margin: 4px 0 0; color: #8292a0; font-size: 12px; line-height: 1.6; }
+:is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) button:focus-visible {
+  outline: 3px solid #66a9df;
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) { gap: 14px; padding-top: 4px; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .overview-top { margin-top: 18px; align-items: flex-start; flex-direction: column; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .page-title { font-size: 27px; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .overview-sub { font-size: 13px; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metrics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item { padding: 16px 18px; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item + .metric-item { border-left: 0; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item:nth-child(even) { border-left: 1px solid #edf0f2; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-item:nth-child(n+3) { border-top: 1px solid #edf0f2; }
+  :is(.report-list,.stats-page,.project-list,.approval-page,.calendar-page,.settings-page) .metric-value { font-size: 23px; }
+  :is(.report-list,.project-list,.approval-page,.calendar-page) .desktop-only { display: none; }
+  :is(.report-list,.project-list,.approval-page,.calendar-page) .mobile-cards { display: flex; }
+  .report-list .filter-card,.project-list .filter-card,.calendar-page .add-card { padding: 18px 16px; }
+  .report-list .toolbar > *,.project-list .toolbar > *,.calendar-page .toolbar > * { flex: 1 1 calc(50% - 6px); min-width: 0; }
+  .report-list .toolbar :is(.t-input,.t-select,.t-date-picker),.project-list .toolbar :is(.t-input,.t-select),.calendar-page .toolbar :is(.t-select,.t-date-picker) { max-width: 100%; }
+  .report-list .quick-label,.project-list .quick-label { width: 100%; }
+  :is(.report-list,.project-list,.approval-page,.calendar-page) .pager { justify-content: center; }
+  .settings-page .section-card { padding: 19px 17px; }
+  .settings-page .toolbar > * { max-width: 100%; }
+  .settings-page .config-row { grid-template-columns: 1fr auto; gap: 7px 12px; }
+  .settings-page .config-hint { grid-column: 1 / -1; }
+  .report-list .overview-actions { width: 100%; }
+  .report-list .overview-actions .t-button--theme-primary { margin-left: auto; }
+  .report-list .filter-head { align-items: flex-start; }
+  .report-list .report-card .card-meta { margin: 12px 0; }
+  .stats-page .section-card { padding: 19px 17px; }
+  .stats-page .toolbar > * { max-width: 100%; }
+  .stats-page .toolbar .spacer { display: none; }
+  .stats-page .range-sep { display: none; }
+}

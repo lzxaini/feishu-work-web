@@ -12,36 +12,22 @@
 -->
 <template>
   <div class="approval-page">
-    <div class="surface-card overview-card">
+    <div class="page-head">
+      <button class="back-link" type="button" @click="router.push('/')">← 返回首页</button>
       <div class="overview-top">
         <div>
-          <p class="overview-kicker">APPROVAL CENTER</p>
+          <p class="overview-kicker">APPROVALS</p>
           <h1 class="page-title">审批管理</h1>
-          <p class="overview-sub">审批指派给你的待审批报工，通过后计入工时</p>
-        </div>
-        <div class="overview-actions">
-          <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
+          <p class="overview-sub">处理指派给你的报工申请，核对工时后作出决定。</p>
         </div>
       </div>
+    </div>
 
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <div class="metric-label">待审批</div>
-          <div class="metric-value">{{ total }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">普通/加班</div>
-          <div class="metric-value">{{ normalHoursText }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">总工时</div>
-          <div class="metric-value">{{ totalHoursText }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">状态</div>
-          <div class="metric-value">审批中</div>
-        </div>
-      </div>
+    <div class="metrics-grid">
+      <div class="metric-item"><span class="metric-label">待处理申请</span><strong class="metric-value">{{ total }}</strong></div>
+      <div class="metric-item"><span class="metric-label">普通工时</span><strong class="metric-value">{{ normalHoursText }}<small>h</small></strong></div>
+      <div class="metric-item"><span class="metric-label">加班工时</span><strong class="metric-value">{{ overtimeHoursText }}<small>h</small></strong></div>
+      <div class="metric-item"><span class="metric-label">合计工时</span><strong class="metric-value">{{ totalHoursText }}<small>h</small></strong></div>
     </div>
 
     <div class="surface-card table-card desktop-only">
@@ -91,6 +77,10 @@ const loading = ref(false);
 const total = computed(() => rows.value.length);
 const normalHoursText = computed(() => {
   const sum = rows.value.reduce((acc: number, i: any) => acc + (Number(i.normalHours) || 0), 0);
+  return sum.toFixed(1);
+});
+const overtimeHoursText = computed(() => {
+  const sum = rows.value.reduce((acc: number, i: any) => acc + (Number(i.overtimeHours) || 0), 0);
   return sum.toFixed(1);
 });
 const totalHoursText = computed(() => {
@@ -177,219 +167,3 @@ const rejectTarget = ref<any>(null);
 
 onMounted(load);
 </script>
-
-<style scoped>
-.approval-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.overview-card {
-  background: linear-gradient(145deg, #ffffff 0%, #fef6ee 100%);
-  border-color: #f3e2cf;
-  overflow: hidden;
-}
-
-.overview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.overview-kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #6e6e73;
-}
-
-.overview-sub {
-  margin: 6px 0 0;
-  color: #6e6e73;
-  font-size: 14px;
-}
-
-.overview-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn {
-  margin-left: -8px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  margin: 0;
-}
-
-.metrics-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metric-item {
-  background: #ffffff;
-  border: 1px solid #f3e7d6;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #6e6e73;
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-}
-
-.table-card {
-  padding: 12px;
-}
-
-.table-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.table-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.table-tip {
-  font-size: 12px;
-  color: #86868b;
-}
-
-.table-card :deep(.t-table) {
-  min-width: 900px;
-}
-.table-card :deep(.t-table__content) {
-  overflow-x: auto;
-}
-
-/* 移动端卡片列表 */
-.mobile-cards {
-  display: none;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.approval-card {
-  padding: 14px;
-  border-color: #f3e7d6;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.card-name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #1d1d1f;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.card-date {
-  font-size: 13px;
-  color: #86868b;
-}
-
-.card-hours {
-  font-size: 13px;
-  font-weight: 600;
-  color: #ed7b2f;
-}
-
-.card-info {
-  border-top: 1px solid #f5efe7;
-  padding-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.info-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
-  color: #1d1d1f;
-}
-
-.info-label {
-  flex-shrink: 0;
-  width: 68px;
-  color: #86868b;
-}
-
-.info-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: calc(100% - 72px);
-}
-
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-@media (max-width: 720px) {
-  .overview-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .overview-actions {
-    justify-content: space-between;
-  }
-  .page-title {
-    font-size: 22px;
-  }
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .desktop-only {
-    display: none;
-  }
-  .mobile-cards {
-    display: flex;
-  }
-}
-</style>

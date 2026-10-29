@@ -9,41 +9,27 @@
 -->
 <template>
   <div class="settings-page">
-    <div class="surface-card overview-card">
+    <div class="page-head">
+      <button class="back-link" type="button" @click="router.push('/')">← 返回首页</button>
       <div class="overview-top">
         <div>
           <p class="overview-kicker">SYSTEM SETTINGS</p>
           <h1 class="page-title">系统设置</h1>
-          <p class="overview-sub">管理飞书通讯录、全局管理员与报工规则</p>
-        </div>
-        <div class="overview-actions">
-          <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <div class="metric-label">管理员</div>
-          <div class="metric-value">{{ admins.length }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">普通时长上限</div>
-          <div class="metric-value">{{ hoursLimit }}<span class="metric-unit">h</span></div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">通讯录</div>
-          <div class="metric-value">飞书</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">审批方式</div>
-          <div class="metric-value">系统内</div>
+          <p class="overview-sub">管理成员权限、日历来源与报工规则。</p>
         </div>
       </div>
     </div>
 
+    <div class="metrics-grid">
+      <div class="metric-item"><span class="metric-label">管理员</span><strong class="metric-value">{{ admins.length }}</strong></div>
+      <div class="metric-item"><span class="metric-label">普通时长上限</span><strong class="metric-value">{{ hoursLimit }}<small>h / 天</small></strong></div>
+      <div class="metric-item"><span class="metric-label">通讯录来源</span><strong class="metric-value text-value">飞书</strong></div>
+      <div class="metric-item"><span class="metric-label">审批方式</span><strong class="metric-value text-value">系统内</strong></div>
+    </div>
+
     <div class="surface-card section-card">
       <div class="card-head">
-        <div class="card-icon">👥</div>
+        <div class="card-icon">通</div>
         <div>
           <div class="card-title">飞书通讯录</div>
           <div class="card-desc">用户不建表，从飞书通讯录拉取缓存，用于选择负责人/报工人</div>
@@ -57,7 +43,7 @@
 
     <div class="surface-card section-card">
       <div class="card-head">
-        <div class="card-icon">🛡️</div>
+        <div class="card-icon">权</div>
         <div>
           <div class="card-title">全局管理员</div>
           <div class="card-desc">管理员可管理项目、报工与系统配置</div>
@@ -74,7 +60,7 @@
 
     <div class="surface-card section-card">
       <div class="card-head">
-        <div class="card-icon">👤</div>
+        <div class="card-icon">人</div>
         <div>
           <div class="card-title">用户节假日报工权限</div>
           <div class="card-desc">从飞书通讯录拉取用户列表，可单独控制每位用户是否允许节假日报工</div>
@@ -94,7 +80,7 @@
 
     <div class="surface-card section-card">
       <div class="card-head">
-        <div class="card-icon">📅</div>
+        <div class="card-icon">历</div>
         <div>
           <div class="card-title">日历配置</div>
           <div class="card-desc">配置节假日 JSON 链接，系统自动同步法定节假日与调休上班日（周六日自动判定，无需配置）</div>
@@ -112,7 +98,7 @@
 
     <div class="surface-card section-card">
       <div class="card-head">
-        <div class="card-icon">⚙️</div>
+        <div class="card-icon">规</div>
         <div>
           <div class="card-title">报工配置</div>
           <div class="card-desc">普通报工时长由系统按剩余额度自动计算，此值为每日上限</div>
@@ -360,216 +346,3 @@ onMounted(() => {
   loadUserList();
 });
 </script>
-
-<style scoped>
-.settings-page {
-  max-width: 1080px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.overview-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f2f2f7 100%);
-  border-color: #e3e3ea;
-  overflow: hidden;
-}
-
-.overview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.overview-kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #6e6e73;
-}
-
-.overview-sub {
-  margin: 6px 0 0;
-  color: #6e6e73;
-  font-size: 14px;
-}
-
-.overview-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn {
-  margin-left: -8px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  margin: 0;
-}
-
-.metrics-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metric-item {
-  background: #ffffff;
-  border: 1px solid #e8e8ed;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #6e6e73;
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-}
-
-.metric-unit {
-  font-size: 14px;
-  font-weight: 500;
-  color: #86868b;
-  margin-left: 2px;
-}
-
-.section-card {
-  padding-top: 18px;
-  padding-bottom: 18px;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.card-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: #f5f5f7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.card-desc {
-  font-size: 12px;
-  color: #86868b;
-  margin-top: 2px;
-}
-
-.toolbar {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.config-group {
-  padding: 4px 2px;
-}
-
-.config-group + .config-group {
-  margin-top: 16px;
-}
-
-.config-group-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #6e6e73;
-  margin-bottom: 8px;
-}
-
-.config-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  padding: 6px 0;
-}
-
-.config-label {
-  font-size: 14px;
-  color: #1d1d1f;
-  width: 140px;
-  flex-shrink: 0;
-}
-
-.config-hint {
-  font-size: 12px;
-  color: #86868b;
-}
-
-.config-actions {
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.table-wrap {
-  margin-top: 6px;
-  overflow-x: auto;
-}
-
-.config-help {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #86868b;
-}
-
-.pager {
-  margin-top: 12px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-@media (max-width: 720px) {
-  .overview-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .overview-actions {
-    justify-content: space-between;
-  }
-  .page-title {
-    font-size: 22px;
-  }
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .config-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-  .config-label {
-    width: auto;
-  }
-}
-</style>

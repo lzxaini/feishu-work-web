@@ -1,46 +1,32 @@
 <template>
   <div class="calendar-page">
-    <div class="surface-card overview-card">
+    <div class="page-head">
+      <button class="back-link" type="button" @click="router.push('/')">← 返回首页</button>
       <div class="overview-top">
         <div>
-          <p class="overview-kicker">CALENDAR DASHBOARD</p>
+          <p class="overview-kicker">CALENDAR RULES</p>
           <h1 class="page-title">日历配置</h1>
-          <p class="overview-sub">维护例外日期（法定节假日 / 调休上班日），默认周末为节假日</p>
-        </div>
-        <div class="overview-actions">
-          <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <div class="metric-label">规则总数</div>
-          <div class="metric-value">{{ totalCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">法定节假日</div>
-          <div class="metric-value">{{ holidayCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">调休上班日</div>
-          <div class="metric-value">{{ workdayCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">默认规则</div>
-          <div class="metric-value">周末</div>
+          <p class="overview-sub">维护节假日和调休上班日，周末默认按节假日处理。</p>
         </div>
       </div>
     </div>
 
+    <div class="metrics-grid">
+      <div class="metric-item"><span class="metric-label">已配置规则</span><strong class="metric-value">{{ totalCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">法定节假日</span><strong class="metric-value">{{ holidayCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">调休上班日</span><strong class="metric-value">{{ workdayCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">周末默认</span><strong class="metric-value text-value">节假日</strong></div>
+    </div>
+
     <div class="surface-card add-card">
-      <div class="add-title">新增规则</div>
+      <div class="add-head"><div class="add-title">新增例外日期</div><span>指定日期与类型后添加</span></div>
       <div class="toolbar">
         <t-date-picker v-model="form.calDate" format="YYYY-MM-DD" placeholder="选择日期" clearable style="width: 180px" />
         <t-select v-model="form.dayType" style="width: 160px">
           <t-option label="法定节假日" :value="1" />
           <t-option label="调休上班日" :value="2" />
         </t-select>
-        <t-button theme="primary" shape="round" @click="add">+ 添加</t-button>
+        <t-button theme="primary" @click="add">＋ 添加规则</t-button>
       </div>
       <p class="add-tip">仅需维护例外日期，周末自动视为节假日</p>
     </div>
@@ -129,201 +115,3 @@ async function remove(row: any) {
 
 onMounted(load);
 </script>
-
-<style scoped>
-.calendar-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.overview-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f6f4ff 100%);
-  border-color: #e0d9f5;
-  overflow: hidden;
-}
-
-.overview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.overview-kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #6e6e73;
-}
-
-.overview-sub {
-  margin: 6px 0 0;
-  color: #6e6e73;
-  font-size: 14px;
-}
-
-.overview-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn {
-  margin-left: -8px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  margin: 0;
-}
-
-.metrics-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metric-item {
-  background: #ffffff;
-  border: 1px solid #ebe6f7;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #6e6e73;
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-}
-
-.add-card {
-  padding-top: 18px;
-  padding-bottom: 18px;
-}
-
-.add-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-  margin-bottom: 12px;
-}
-
-.toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.add-tip {
-  margin: 10px 0 0;
-  color: #86868b;
-  font-size: 12px;
-}
-
-.table-card {
-  padding: 12px;
-}
-
-.table-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.table-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.table-tip {
-  font-size: 12px;
-  color: #86868b;
-}
-
-.table-card :deep(.t-table) {
-  min-width: 600px;
-}
-.table-card :deep(.t-table__content) {
-  overflow-x: auto;
-}
-
-/* 移动端卡片列表 */
-.mobile-cards {
-  display: none;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.rule-card {
-  padding: 14px;
-  border-color: #e7e0f7;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.card-date {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.card-name {
-  margin-top: 8px;
-  color: #86868b;
-  font-size: 13px;
-}
-
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-@media (max-width: 720px) {
-  .overview-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .overview-actions {
-    justify-content: space-between;
-  }
-  .page-title {
-    font-size: 22px;
-  }
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .toolbar > * {
-    flex: 1 1 40%;
-  }
-  .desktop-only {
-    display: none;
-  }
-  .mobile-cards {
-    display: flex;
-  }
-}
-</style>

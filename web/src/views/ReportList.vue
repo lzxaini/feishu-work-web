@@ -9,55 +9,43 @@
 -->
 <template>
   <div class="report-list">
-    <div class="surface-card overview-card">
+    <div class="page-head">
+      <button type="button" class="back-link" @click="router.push('/')">← 返回首页</button>
       <div class="overview-top">
         <div>
-          <p class="overview-kicker">REPORT DASHBOARD</p>
+          <p class="overview-kicker">WORK REPORTS</p>
           <h1 class="page-title">报工管理</h1>
-          <p class="overview-sub">跟踪每日工时填报与审批状态，按项目汇总工作量</p>
+          <p class="overview-sub">查看每条报工记录，按项目、人员和日期快速查找。</p>
         </div>
         <div class="overview-actions">
-          <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
-          <t-button v-if="auth.isAdmin" theme="default" variant="outline" :loading="exporting" @click="doExport">导出
-            Excel</t-button>
-          <t-button theme="primary" shape="round" @click="router.push('/reports/new')">+ 报工</t-button>
-        </div>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <div class="metric-label">报工总数</div>
-          <div class="metric-value">{{ total }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">审批中</div>
-          <div class="metric-value">{{ pendingCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">已通过</div>
-          <div class="metric-value">{{ approvedCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">总工时</div>
-          <div class="metric-value">{{ totalHoursText }}</div>
+          <t-button v-if="auth.isAdmin" theme="default" variant="outline" :loading="exporting" @click="doExport">导出 Excel</t-button>
+          <t-button theme="primary" @click="router.push('/reports/new')">＋ 新建报工</t-button>
         </div>
       </div>
     </div>
 
+    <div class="metrics-grid" aria-label="报工概览">
+      <div class="metric-item"><span class="metric-label">符合条件的记录</span><strong class="metric-value">{{ total }}</strong></div>
+      <div class="metric-item"><span class="metric-label">本页审批中</span><strong class="metric-value">{{ pendingCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">本页已通过</span><strong class="metric-value">{{ approvedCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">本页总工时</span><strong class="metric-value">{{ totalHoursText }}<small>h</small></strong></div>
+    </div>
+
     <div class="surface-card filter-card">
+      <div class="filter-head"><div><h2>筛选记录</h2><span>组合条件，定位要查看的报工</span></div><span class="filter-count">共 {{ total }} 条</span></div>
       <div class="toolbar">
-        <UserSelect v-if="auth.isAdmin" v-model="filters.userOpenId" placeholder="筛选报工人" width="180px" @change="load" />
-        <t-select v-model="filters.projectId" placeholder="项目" clearable filterable style="width: 180px" @change="load">
+        <UserSelect v-if="auth.isAdmin" v-model="filters.userOpenId" placeholder="筛选报工人" width="180px" @change="applyFilters" />
+        <t-select v-model="filters.projectId" placeholder="项目" clearable filterable style="width: 180px" @change="applyFilters">
           <t-option v-for="p in projectOptions" :key="p.id" :value="p.id" :label="p.name" />
         </t-select>
-        <t-select v-model="filters.status" placeholder="状态" clearable style="width: 130px" @change="load">
+        <t-select v-model="filters.status" placeholder="状态" clearable style="width: 130px" @change="applyFilters">
           <t-option v-for="o in statusOptions" :key="o.value" :value="o.value" :label="o.label" />
         </t-select>
         <t-date-picker v-model="filters.startDate" format="YYYY-MM-DD" placeholder="开始日期" clearable style="width: 150px"
-          @change="load" />
+          @change="applyFilters" />
         <t-date-picker v-model="filters.endDate" format="YYYY-MM-DD" placeholder="结束日期" clearable style="width: 150px"
-          @change="load" />
-        <t-button theme="primary" @click="load">查询</t-button>
+          @change="applyFilters" />
+        <t-button theme="primary" @click="applyFilters">查询</t-button>
         <t-button theme="default" variant="outline" @click="resetFilters">重置</t-button>
       </div>
 
@@ -76,8 +64,8 @@
 
     <div class="surface-card table-card desktop-only">
       <div class="table-head">
-        <div class="table-title">报工记录</div>
-        <div class="table-tip">共 {{ total }} 项，当前第 {{ page }} 页</div>
+        <div class="table-title">记录明细</div>
+        <div class="table-tip">第 {{ page }} 页 · 每页 {{ pageSize }} 条</div>
       </div>
       <t-table :data="rows" :columns="columns" :loading="loading" row-key="id" hover table-layout="fixed" />
     </div>
@@ -249,6 +237,11 @@ function onPageChange(pageInfo: any) {
   load();
 }
 
+function applyFilters() {
+  page.value = 1;
+  load();
+}
+
 function resetFilters() {
   filters.value = {};
   page.value = 1;
@@ -333,279 +326,3 @@ onMounted(async () => {
   load();
 });
 </script>
-
-<style scoped>
-.report-list {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.overview-card {
-  background: linear-gradient(145deg, #ffffff 0%, #eefbf3 100%);
-  border-color: #d3eee0;
-  overflow: hidden;
-}
-
-.overview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.overview-kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #6e6e73;
-}
-
-.overview-sub {
-  margin: 6px 0 0;
-  color: #6e6e73;
-  font-size: 14px;
-}
-
-.overview-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn {
-  margin-left: -8px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  margin: 0;
-}
-
-.metrics-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metric-item {
-  background: #ffffff;
-  border: 1px solid #e3f0e9;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #6e6e73;
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-}
-
-.filter-card {
-  padding-top: 16px;
-  padding-bottom: 16px;
-}
-
-.toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.quick-filters {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.quick-label {
-  color: #6e6e73;
-  font-size: 13px;
-}
-
-.table-card {
-  padding: 12px;
-}
-
-.table-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.table-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.table-tip {
-  font-size: 12px;
-  color: #86868b;
-}
-
-.name-link {
-  color: #0066cc;
-  cursor: pointer;
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.name-link:hover {
-  text-decoration: underline;
-}
-
-.table-card :deep(.t-table) {
-  min-width: 1000px;
-}
-
-.table-card :deep(.t-table__content) {
-  overflow-x: auto;
-}
-
-.pager {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* 移动端卡片列表 */
-.mobile-cards {
-  display: none;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.report-card {
-  padding: 14px;
-  border-color: #e3f0e9;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.card-name {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #1d1d1f;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.card-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.card-date {
-  font-size: 13px;
-  color: #86868b;
-}
-
-.card-hours {
-  font-size: 13px;
-  font-weight: 600;
-  color: #0066cc;
-}
-
-.card-info {
-  border-top: 1px solid #edf1f7;
-  padding-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.info-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
-  color: #1d1d1f;
-}
-
-.info-label {
-  flex-shrink: 0;
-  width: 68px;
-  color: #86868b;
-}
-
-.info-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: calc(100% - 72px);
-}
-
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-@media (max-width: 720px) {
-  .overview-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .overview-actions {
-    justify-content: space-between;
-  }
-
-  .page-title {
-    font-size: 22px;
-  }
-
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .toolbar>* {
-    flex: 1 1 40%;
-  }
-
-  .quick-label {
-    width: 100%;
-    margin-bottom: 2px;
-  }
-
-  .desktop-only {
-    display: none;
-  }
-
-  .mobile-cards {
-    display: flex;
-  }
-
-  .pager {
-    justify-content: center;
-  }
-}
-</style>
