@@ -16,41 +16,28 @@
 -->
 <template>
   <div class="stats-page">
-    <div class="surface-card overview-card">
+    <div class="page-head">
+      <button class="back-link" type="button" @click="router.push('/')">← 返回首页</button>
       <div class="overview-top">
         <div>
-          <p class="overview-kicker">REPORT STATS</p>
+          <p class="overview-kicker">REPORT ANALYTICS</p>
           <h1 class="page-title">报工统计</h1>
-          <p class="overview-sub">按用户与日期统计启用了系统用户的报工时长，可一键推送报工提醒</p>
+          <p class="overview-sub">按用户和日期查看有效报工，了解工时分布。</p>
         </div>
-        <div class="overview-actions">
-          <t-button variant="text" theme="default" class="back-btn" @click="router.push('/')">← 返回首页</t-button>
-        </div>
+        <t-button theme="primary" variant="outline" @click="router.push({ name: 'stats-visualization', query: { openId: filters.openId || undefined, startDate: filters.startDate || undefined, endDate: filters.endDate || undefined } })">数据可视化 ↗</t-button>
       </div>
+    </div>
 
-      <div class="metrics-grid">
-        <div class="metric-item">
-          <div class="metric-label">总报工时长</div>
-          <div class="metric-value">{{ summary.totalHours.toFixed(1) }}<span class="metric-unit">h</span></div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">报工人数</div>
-          <div class="metric-value">{{ summary.reportedUsers }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">报工次数</div>
-          <div class="metric-value">{{ summary.reportCount }}</div>
-        </div>
-        <div class="metric-item">
-          <div class="metric-label">可统计用户</div>
-          <div class="metric-value">{{ users.length }}</div>
-        </div>
-      </div>
+    <div class="metrics-grid">
+      <div class="metric-item"><span class="metric-label">总报工时长</span><strong class="metric-value">{{ summary.totalHours.toFixed(1) }}<small>h</small></strong></div>
+      <div class="metric-item"><span class="metric-label">报工人数</span><strong class="metric-value">{{ summary.reportedUsers }}</strong></div>
+      <div class="metric-item"><span class="metric-label">报工次数</span><strong class="metric-value">{{ summary.reportCount }}</strong></div>
+      <div class="metric-item"><span class="metric-label">可统计用户</span><strong class="metric-value">{{ users.length }}</strong></div>
     </div>
 
     <div class="surface-card section-card">
       <div class="card-head">
-        <div class="card-icon">📊</div>
+        <div class="card-icon">统</div>
         <div>
           <div class="card-title">统计查询</div>
           <div class="card-desc">汇总「审批中 / 已通过」的有效报工；用户留空表示全部启用系统用户</div>
@@ -61,9 +48,9 @@
         <t-date-picker v-model="filters.startDate" format="YYYY-MM-DD" placeholder="开始日期" clearable style="width: 150px" />
         <span class="range-sep">至</span>
         <t-date-picker v-model="filters.endDate" format="YYYY-MM-DD" placeholder="结束日期" clearable style="width: 150px" />
-        <t-button theme="primary" shape="round" :loading="loading" @click="loadStats">查询</t-button>
+        <t-button theme="primary" :loading="loading" @click="loadStats">查询</t-button>
         <div class="spacer" />
-        <t-button theme="warning" variant="outline" shape="round" @click="remindVisible = true">⏰ 提醒报工</t-button>
+        <t-button theme="warning" variant="outline" @click="remindVisible = true">提醒报工</t-button>
       </div>
 
       <div class="table-wrap">
@@ -115,7 +102,7 @@
           <UserSelect v-model="remindOpenId" placeholder="留空提醒全部启用用户" width="200px" />
         </div>
         <p class="remind-tip">
-          将向所选日期尚未报工的启用系统用户推送卡片消息（含「去报工」跳转按钮）。用户留空则提醒全部。
+          将向所选用户发送提醒；用户留空时发送给全部启用用户，包括已经报工的用户。
         </p>
       </div>
     </t-dialog>
@@ -293,197 +280,3 @@ onMounted(() => {
   loadStats();
 });
 </script>
-
-<style scoped>
-.stats-page {
-  max-width: 1080px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.surface-card {
-  background: #ffffff;
-  border: 1px solid #e8e8ed;
-  border-radius: 16px;
-  padding: 20px 24px;
-}
-
-.overview-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f2f2f7 100%);
-  border-color: #e3e3ea;
-  overflow: hidden;
-}
-
-.overview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.overview-kicker {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: #6e6e73;
-}
-
-.overview-sub {
-  margin: 6px 0 0;
-  color: #6e6e73;
-  font-size: 14px;
-}
-
-.overview-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-btn {
-  margin-left: -8px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  margin: 0;
-}
-
-.metrics-grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.metric-item {
-  background: #ffffff;
-  border: 1px solid #e8e8ed;
-  border-radius: 14px;
-  padding: 12px 14px;
-}
-
-.metric-label {
-  font-size: 12px;
-  color: #6e6e73;
-  margin-bottom: 4px;
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-}
-
-.metric-unit {
-  font-size: 14px;
-  font-weight: 500;
-  color: #86868b;
-  margin-left: 2px;
-}
-
-.section-card {
-  padding-top: 18px;
-  padding-bottom: 18px;
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.card-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: #f5f5f7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1d1d1f;
-}
-
-.card-desc {
-  font-size: 12px;
-  color: #86868b;
-  margin-top: 2px;
-}
-
-.toolbar {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.range-sep {
-  color: #86868b;
-  font-size: 13px;
-}
-
-.spacer {
-  flex: 1;
-}
-
-.table-wrap {
-  margin-top: 12px;
-  overflow-x: auto;
-}
-
-.remind-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.remind-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.remind-label {
-  width: 72px;
-  flex-shrink: 0;
-  font-size: 14px;
-  color: #1d1d1f;
-}
-
-.remind-tip {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #86868b;
-  line-height: 1.6;
-}
-
-@media (max-width: 720px) {
-  .overview-top {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .overview-actions {
-    justify-content: space-between;
-  }
-  .page-title {
-    font-size: 22px;
-  }
-  .metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-</style>
