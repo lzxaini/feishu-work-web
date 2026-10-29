@@ -79,7 +79,7 @@ export class ReportService {
     const where: any = { deleted: 0 };
     if (query.projectId) where.projectId = Number(query.projectId);
     if (query.status) where.status = Number(query.status);
-    if (query.userOpenId) where.userOpenId = query.userOpenId;
+    if (user.isAdmin && query.userOpenId) where.userOpenId = query.userOpenId;
     if (query.startDate || query.endDate) {
       const range: any = {};
       if (query.startDate) range.gte = new Date(query.startDate);
@@ -92,7 +92,7 @@ export class ReportService {
     } else if (query.reportDate) {
       where.reportDate = new Date(query.reportDate);
     }
-    if (!user.isAdmin && !query.userOpenId) where.userOpenId = user.openId;
+    if (!user.isAdmin) where.userOpenId = user.openId;
 
     const page = Number(query.page) || 1;
     const pageSize = Number(query.pageSize) || 20;
@@ -289,21 +289,43 @@ export class ReportService {
     }
   }
 
-  /** 编辑（仅本人/管理员；仅审批中） */
+  /** 管理员可修正任意报工；本人仅可编辑审批中的报工 */
   async update(id: number, dto: UpdateReportDto, user: JwtUser) {
     const report = await this.requireReport(id);
     if (!user.isAdmin && report.userOpenId !== user.openId) throw new ForbiddenException('仅本人或管理员可编辑');
-    if (report.status !== REPORT_STATUS.PENDING) throw new BadRequestException('仅审批中的报工可编辑');
+    if (!user.isAdmin && report.status !== REPORT_STATUS.PENDING) throw new BadRequestException('仅审批中的报工可编辑');
 
     const data: any = {};
     if (dto.remark !== undefined) data.remark = dto.remark;
-    if (dto.normalHours !== undefined || dto.overtimeHours !== undefined) {
-      const normal = dto.normalHours ?? Number(report.normalHours);
-      const overtime = dto.overtimeHours ?? Number(report.overtimeHours);
-      data.normalHours = normal;
-      data.overtimeHours = overtime;
-      data.totalHours = normal + overtime;
+    if (user.isAdmin && dto.projectId !== undefined && dto.projectId !== report.projectId) {
+      await this.requireProjectActive(dto.projectId);
+      data.projectId = dto.projectId;
     }
+    if (user.isAdmin && dto.reportDate !== undefined) {
+      const date = new Date(dto.reportDate);
+      if (date.getTime() > Date.now()) throw new BadRequestException('报工日期不能晚于今天');
+      data.reportDate = date;
+    }
+    const date = data.reportDate || report.reportDate;
+    const holiday = await this.calendar.isHoliday(date);
+    const normal = dto.normalHours ?? Number(report.normalHours);
+    const overtime = dto.overtimeHours ?? Number(report.overtimeHours);
+    if (normal + overtime <= 0 || normal + overtime > 24) throw new BadRequestException('总时长必须大于 0 且不超过 24 小时');
+    const needApproval = holiday || overtime > 0;
+    if (report.status === REPORT_STATUS.APPROVED && report.needApproval === 0 && needApproval) {
+      throw new BadRequestException('已通过的免审批报工不能改为需要审批，请先按审批流程处理');
+    }
+    if (!holiday && normal > 0 && [REPORT_STATUS.PENDING, REPORT_STATUS.APPROVED].includes(report.status as 1 | 2)) {
+      const dateText = date.toISOString().slice(0, 10);
+      const used = await this.getUsedNormal(dateText, report.userOpenId) -
+        (report.reportDate.toISOString().slice(0, 10) === dateText ? Number(report.normalHours) : 0);
+      if (used + normal > await this.getHoursLimit()) throw new BadRequestException('修改后当日普通时长超过上限');
+    }
+    data.isHoliday = holiday ? 1 : 0;
+    data.needApproval = needApproval ? 1 : 0;
+    data.normalHours = normal;
+    data.overtimeHours = overtime;
+    data.totalHours = normal + overtime;
     const updated = await this.prisma.workReport.update({ where: { id }, data });
     return this.fmt(updated);
   }

@@ -46,6 +46,7 @@
 
     <div class="surface-card filter-card">
       <div class="toolbar">
+        <UserSelect v-if="auth.isAdmin" v-model="filters.userOpenId" placeholder="筛选报工人" width="180px" @change="load" />
         <t-select v-model="filters.projectId" placeholder="项目" clearable filterable style="width: 180px" @change="load">
           <t-option v-for="p in projectOptions" :key="p.id" :value="p.id" :label="p.name" />
         </t-select>
@@ -103,7 +104,7 @@
             row.rejectReason || '-' }}</span></div>
         </div>
         <div class="card-actions">
-          <t-button v-if="row.status === 1" theme="primary" variant="text" size="small" @click="edit(row)">编辑</t-button>
+          <t-button v-if="canEdit(row)" theme="primary" variant="text" size="small" @click="edit(row)">编辑</t-button>
           <t-button v-if="row.status === 1" theme="danger" variant="text" size="small"
             @click="remove(row)">撤销</t-button>
         </div>
@@ -114,6 +115,15 @@
     <div class="pager">
       <t-pagination :total="total" :page-size="pageSize" :current="page" @change="onPageChange" />
     </div>
+    <t-dialog v-model:visible="editVisible" header="编辑报工" :confirm-btn="{ content: '保存', loading: saving }" @confirm="saveEdit">
+      <t-form :data="editForm" label-align="top">
+        <t-form-item label="项目"><t-select v-model="editForm.projectId" :disabled="!auth.isAdmin" filterable style="width:100%"><t-option v-for="p in projectOptions" :key="p.id" :value="p.id" :label="p.name" /></t-select></t-form-item>
+        <t-form-item label="报工日期"><t-date-picker v-model="editForm.reportDate" :disabled="!auth.isAdmin" format="YYYY-MM-DD" style="width:100%" /></t-form-item>
+        <t-form-item label="普通时长"><t-input-number v-model="editForm.normalHours" :min="0" :max="24" :step="0.5" style="width:100%" /></t-form-item>
+        <t-form-item label="加班时长"><t-input-number v-model="editForm.overtimeHours" :min="0" :max="24" :step="0.5" style="width:100%" /></t-form-item>
+        <t-form-item label="备注"><t-textarea v-model="editForm.remark" :maxlength="500" /></t-form-item>
+      </t-form>
+    </t-dialog>
   </div>
 </template>
 
@@ -121,8 +131,9 @@
 import { computed, h, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Button, Tag, MessagePlugin, DialogPlugin } from 'tdesign-vue-next';
-import { getReports, deleteReport, exportReports } from '../api/report';
+import { getReports, deleteReport, exportReports, updateReport } from '../api/report';
 import { getProjects } from '../api/project';
+import UserSelect from '../components/UserSelect.vue';
 import { useAuthStore } from '../stores/auth';
 
 const router = useRouter();
@@ -135,6 +146,10 @@ const pageSize = 20;
 const loading = ref(false);
 const projectOptions = ref<any[]>([]);
 const filters = ref<any>({});
+const editVisible = ref(false);
+const saving = ref(false);
+const editForm = ref<any>({});
+const editId = ref<number | null>(null);
 
 const statusOptions = [
   { value: 1, label: '审批中' },
@@ -212,7 +227,7 @@ const columns = [
     fixed: 'right',
     cell: (h: any, { row }: any) =>
       h('div', { style: 'display:flex;gap:4px;align-items:center' }, [
-        // row?.status === 1 ? h(Button, { theme: 'primary', variant: 'text', onClick: () => edit(row) }, { default: () => '编辑' }) : null,
+        canEdit(row) ? h(Button, { theme: 'primary', variant: 'text', onClick: () => edit(row) }, { default: () => '编辑' }) : null,
         row?.status === 1 ? h(Button, { theme: 'danger', variant: 'text', onClick: () => remove(row) }, { default: () => '撤销' }) : null,
       ]),
   },
@@ -272,8 +287,30 @@ async function doExport() {
   }
 }
 
-function edit(_row: any) {
-  MessagePlugin.info('审批中的报工可由本人/管理员编辑（编辑表单待接入）');
+function canEdit(row: any) {
+  return auth.isAdmin || (row.status === 1 && row.userOpenId === auth.user?.openId);
+}
+
+function edit(row: any) {
+  editId.value = row.id;
+  editForm.value = { projectId: row.projectId, reportDate: dateText(row.reportDate), normalHours: row.normalHours, overtimeHours: row.overtimeHours, remark: row.remark || '' };
+  editVisible.value = true;
+}
+
+async function saveEdit() {
+  if (editId.value === null) return;
+  const form = editForm.value;
+  if (!form.projectId || !form.reportDate) return MessagePlugin.warning('请选择项目和日期');
+  if (Number(form.normalHours) + Number(form.overtimeHours) <= 0) return MessagePlugin.warning('总时长必须大于 0');
+  saving.value = true;
+  try {
+    await updateReport(editId.value, form);
+    editVisible.value = false;
+    MessagePlugin.success('报工已更新');
+    await load();
+  } finally {
+    saving.value = false;
+  }
 }
 
 function remove(row: any) {

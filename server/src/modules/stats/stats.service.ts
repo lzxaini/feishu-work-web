@@ -43,7 +43,8 @@ export class StatsService {
    * 支持按 用户(openId) 和 日期区间(startDate/endDate) 筛选
    */
   async daily(query: { startDate?: string; endDate?: string; openId?: string }) {
-    const users = await this.enabledUsers();
+    const enabledUsers = await this.enabledUsers();
+    const users = query.openId ? enabledUsers.filter((u) => u.openId === query.openId) : enabledUsers;
     const openIds = users.map((u) => u.openId);
     const nameMap = new Map(users.map((u) => [u.openId, u]));
 
@@ -52,7 +53,6 @@ export class StatsService {
       status: { in: [REPORT_STATUS.PENDING, REPORT_STATUS.APPROVED] },
       userOpenId: { in: openIds },
     };
-    if (query.openId) where.userOpenId = query.openId;
     if (query.startDate || query.endDate) {
       const range: any = {};
       if (query.startDate) range.gte = new Date(query.startDate);
