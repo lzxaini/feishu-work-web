@@ -9,18 +9,19 @@
 -->
 <template>
   <div class="report-form-page">
-    <div class="surface-card hero-card">
-      <div class="hero-left">
-        <t-button variant="text" theme="default" class="back-btn" @click="router.back()">← 返回报工管理</t-button>
-        <h1 class="page-title">提交报工</h1>
-        <p class="hero-sub">选择项目与日期，填写工时后提交；节假日/加班报工需指定审批人（默认项目审批人）。</p>
+    <div class="page-head">
+      <button type="button" class="back-btn" @click="router.push('/reports')">← 报工管理</button>
+      <div class="heading-row">
+        <div><div class="page-kicker">WORK REPORT</div><h1>开始报工</h1><p>记录项目工时，提交后可在报工管理中查看进度。</p></div>
+        <div class="head-date"><span>今天</span><strong>{{ todayStr() }}</strong></div>
       </div>
-      <div class="hero-badge is-create">报工模式</div>
     </div>
 
     <div class="surface-card form-card">
-      <t-form :data="form" label-align="top" class="form-grid">
-        <t-form-item label="项目" required-mark class="span-full">
+      <t-form :data="form" label-align="top">
+        <div class="form-section-head"><h2>报工信息</h2><span>01 / 03</span></div>
+        <div class="field-grid">
+        <t-form-item label="项目" required-mark>
           <t-input
             readonly
             :model-value="selectedProjectName"
@@ -33,7 +34,7 @@
             </template>
           </t-input>
         </t-form-item>
-        <t-form-item label="报工日期" required-mark class="span-full">
+        <t-form-item label="报工日期" required-mark>
           <t-date-picker
             v-model="form.reportDate"
             format="YYYY-MM-DD"
@@ -43,7 +44,11 @@
             @change="checkHoliday"
           />
         </t-form-item>
+        </div>
 
+        <div class="form-divider" />
+        <div class="form-section-head"><h2>填写工时</h2><span>02 / 03</span></div>
+        <div class="field-grid">
         <t-form-item label="普通时长">
           <t-input-number
             v-model="form.normalHours"
@@ -64,31 +69,40 @@
             style="width: 100%"
           />
         </t-form-item>
-        <div class="span-full field-tips">
-          <p v-if="quota.remaining > 0">普通时长：今日还可报 {{ quota.remaining }}h（普通额度用完后才可填写加班）</p>
-          <p v-else>普通时长：今日已报满 {{ quota.limit }}h，普通时长不可再报</p>
+        </div>
+        <div class="field-tips">
+          <p v-if="quota.remaining > 0">普通时长：所选日期还可报 {{ quota.remaining }}h（普通额度用完后才可填写加班）</p>
+          <p v-else>普通时长：所选日期已报满 {{ quota.limit }}h，普通时长不可再报</p>
           <p v-if="quota.userHolidayEnabled === false">加班时长：您已被禁止填写加班申请，请联系管理员</p>
           <p v-else>加班时长：{{ canFillOvertime ? '可填写，>0 将走审批' : '普通额度未用完，暂不可填写加班' }}</p>
         </div>
+        <div class="hours-summary">
+          <div><span>本次合计</span><strong>{{ totalHoursText }}<small>小时</small></strong></div>
+          <div><span>普通工时</span><strong>{{ Number(form.normalHours) || 0 }}<small>小时</small></strong></div>
+          <div><span>加班工时</span><strong>{{ Number(form.overtimeHours) || 0 }}<small>小时</small></strong></div>
+        </div>
 
-        <t-form-item v-if="needApproval" label="指定审批人" required-mark class="span-full">
+        <div class="form-divider" />
+        <div class="form-section-head"><h2>提交确认</h2><span>03 / 03</span></div>
+        <t-form-item v-if="needApproval" label="指定审批人" required-mark>
           <UserSelect v-model="form.approverOpenId" placeholder="默认项目审批人，可改为其他审批人" />
         </t-form-item>
 
-        <t-form-item v-if="holiday !== null" label="提示" class="span-full">
+        <t-form-item v-if="holiday !== null" label="审批方式">
           <t-alert
             :theme="holiday || form.overtimeHours > 0 ? 'warning' : 'success'"
             :message="holiday ? '该日期为节假日，报工将全部走审批（默认指定项目审批人）' : form.overtimeHours > 0 ? '已填写加班时长，报工将走审批（默认指定项目审批人）' : '工作日且无加班，报工免审批直接生效'"
           />
         </t-form-item>
 
-        <t-form-item label="备注" class="span-full">
+        <t-form-item label="备注">
           <t-textarea v-model="form.remark" :maxlength="500" placeholder="备注（可选）" />
         </t-form-item>
 
-        <div class="form-actions span-full">
-          <t-button theme="primary" shape="round" size="large" :loading="saving" @click="save">提交报工</t-button>
-          <t-button theme="default" variant="outline" size="large" @click="router.back()">取消并返回</t-button>
+        <div class="form-actions">
+          <div class="submit-state" :class="{ approval: needApproval }"><span class="state-dot" />{{ holiday === null ? '正在确认审批方式' : needApproval ? '提交后等待审批' : '提交后直接生效' }}</div>
+          <t-button theme="default" variant="text" size="large" @click="router.push('/reports')">取消</t-button>
+          <t-button theme="primary" size="large" :loading="saving" @click="save">提交报工</t-button>
         </div>
       </t-form>
     </div>
@@ -158,6 +172,7 @@ const form = ref<any>({
 
 // 是否需审批：节假日 或 加班>0
 const needApproval = computed(() => holiday.value === true || form.value.overtimeHours > 0);
+const totalHoursText = computed(() => (Number(form.value.normalHours || 0) + Number(form.value.overtimeHours || 0)).toFixed(1));
 
 // 是否可填写加班：用户未被禁止，且（节假日 或 普通额度已用完）
 const canFillOvertime = computed(
@@ -301,124 +316,179 @@ onMounted(async () => {
 
 <style scoped>
 .report-form-page {
-  max-width: 980px;
+  width: min(100%, 1000px);
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  padding: 16px 0 64px;
 }
 
-.hero-card {
-  background: linear-gradient(145deg, #ffffff 0%, #eefbf3 100%);
-  border-color: #d3eee0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
+.page-head { margin-bottom: 24px; }
 .back-btn {
-  margin-left: -8px;
-  margin-bottom: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #667789;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
+.back-btn:hover { color: #0066cc; }
+.heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
+}
+.page-kicker {
+  margin-bottom: 7px;
+  color: #758fa4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+.heading-row h1 {
   margin: 0;
+  color: #1b2d41;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -.035em;
 }
-
-.hero-sub {
+.heading-row p {
   margin: 8px 0 0;
-  color: #6e6e73;
+  color: #788898;
   font-size: 14px;
 }
-
-.hero-badge {
-  flex-shrink: 0;
-  border-radius: 9999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+.head-date {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+  text-align: right;
 }
-
-.hero-badge.is-create {
-  background: #e8f5ee;
-  color: #0a7a49;
-}
+.head-date span { color: #99a6b2; font-size: 11px; }
+.head-date strong { color: #536b80; font-size: 13px; font-weight: 600; }
 
 .form-card {
-  padding-top: 20px;
+  padding: 36px 42px 32px;
+  border-color: #e1e6eb;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(24, 44, 65, .045);
 }
-
-.form-grid {
+.form-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 21px;
+}
+.form-section-head h2 {
+  margin: 0;
+  color: #1d3044;
+  font-size: 18px;
+  font-weight: 700;
+}
+.form-section-head span {
+  color: #a3afba;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+.field-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
 }
-
-.form-grid :deep(.span-full) {
-  grid-column: span 3;
+.field-grid :deep(.t-input),
+.field-grid :deep(.t-date-picker),
+.field-grid :deep(.t-input-number) { width: 100%; }
+.form-divider {
+  height: 1px;
+  margin: 29px 0;
+  background: #edf0f2;
 }
-
 .field-tips {
-  padding-left: 4px;
-  margin-bottom: 6px;
-  color: #86868b;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: #f6f8fa;
+  color: #687d90;
   font-size: 12px;
 }
-
-.field-tips p {
-  margin: 2px 0;
+.field-tips p { margin: 3px 0; line-height: 1.5; }
+.hours-summary {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+  padding: 20px 22px;
+  border: 1px solid #dce9f4;
+  border-radius: 12px;
+  background: #f5f9fd;
 }
-
+.hours-summary > div { display: flex; flex-direction: column; gap: 6px; }
+.hours-summary span { color: #698096; font-size: 12px; }
+.hours-summary strong { color: #233f5a; font-size: 25px; line-height: 1.1; }
+.hours-summary > div:first-child strong { color: #0066cc; }
+.hours-summary small {
+  margin-left: 5px;
+  color: #8395a5;
+  font-size: 12px;
+  font-weight: 500;
+}
 .form-actions {
-  margin-top: 6px;
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 23px;
+  border-top: 1px solid #edf0f2;
 }
-
-.picker-toolbar {
-  margin-bottom: 12px;
+.submit-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  color: #398565;
+  font-size: 12px;
 }
-
+.submit-state.approval { color: #a87632; }
+.state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.form-actions :deep(.t-button--theme-primary) {
+  min-width: 132px;
+  background: #0066cc;
+  border-color: #0066cc;
+}
+.picker-toolbar { margin-bottom: 12px; }
 .picker-pager {
-  margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  margin-top: 10px;
 }
-
-.picker-tip {
-  color: #86868b;
-  font-size: 12px;
-  flex-shrink: 0;
+.picker-tip { color: #86868b; font-size: 12px; }
+.report-form-page button:focus-visible {
+  outline: 3px solid #66a9df;
+  outline-offset: 3px;
 }
 
 @media (max-width: 720px) {
-  .hero-card {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .page-title {
-    font-size: 22px;
-  }
-  .hero-badge {
-    align-self: flex-start;
-  }
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-  .form-grid :deep(.span-full) {
-    grid-column: span 1;
-  }
-  .form-actions {
-    flex-direction: column;
-  }
+  .report-form-page { padding-top: 4px; }
+  .heading-row { margin-top: 20px; }
+  .heading-row h1 { font-size: 27px; }
+  .head-date { display: none; }
+  .form-card { padding: 24px 20px; border-radius: 16px; }
+  .field-grid { grid-template-columns: 1fr; }
+  .form-divider { margin: 23px 0; }
+  .hours-summary { gap: 8px; padding: 17px 13px; }
+  .hours-summary strong { font-size: 21px; }
+  .hours-summary small { display: block; margin: 4px 0 0; }
+  .form-actions { flex-wrap: wrap; }
+  .submit-state { width: 100%; }
+  .form-actions :deep(.t-button--theme-primary) { flex: 1; }
 }
 </style>
