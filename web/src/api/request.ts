@@ -24,8 +24,14 @@ request.interceptors.request.use((config) => {
 request.interceptors.response.use(
   (res) => res.data,
   (err) => {
-    const msg = err.response?.data?.message || err.message || '请求失败';
-    MessagePlugin.error(Array.isArray(msg) ? msg.join('；') : String(msg));
+    const status = err.response?.status;
+    const isLoginRequest = /\/auth\/(feishu|dev)\/login$/.test(err.config?.url || '');
+    if (status === 403) {
+      if (!isLoginRequest) MessagePlugin.warning('当前账号没有操作权限，请联系管理员');
+    } else {
+      const msg = err.response?.data?.message || err.message || '请求失败';
+      MessagePlugin.error(Array.isArray(msg) ? msg.join('；') : String(msg));
+    }
     if (err.response?.status === 401) {
       localStorage.removeItem('token');
       window.location.href = '/login';
