@@ -225,7 +225,29 @@ export class StatsService {
     const cardTitle = `⏰ ${dateStr} 报工提醒`;
     let sent = 0;
     let failed = 0;
+    let skipped = 0;
     for (const u of targets) {
+      // 唯一键由数据库原子抢占，多个服务实例也不能为同一用户重复发送当天的自动提醒。
+      const autoRemindKey = `workday:${dateStr}:${u.openId}`;
+      let logId: number;
+      try {
+        const claim = await this.prisma.messageLog.create({
+          data: {
+            autoRemindKey,
+            receiverOpenId: u.openId,
+            msgType: 'remind',
+            content: `自动报工提醒 ${dateStr}`,
+            sendStatus: 0,
+          },
+        });
+        logId = claim.id;
+      } catch (e: any) {
+        if (e?.code === 'P2002') {
+          skipped++;
+          continue;
+        }
+        throw e;
+      }
       const reported = hoursMap.has(u.openId);
       const hours = hoursMap.get(u.openId) || 0;
       const line1 = reported ? `昨天（${dateStr}）你的普通报工时长共 ${hours} 小时` : `昨天（${dateStr}）你还没有提交报工`;
@@ -238,11 +260,22 @@ export class StatsService {
           url: this.feishuMessage.buildWebAppLink('/reports/new'),
         });
         sent++;
-        await this.logMessage(u.openId, dateStr, 1);
+        try {
+          await this.prisma.messageLog.update({ where: { id: logId }, data: { sendStatus: 1 } });
+        } catch (logError: any) {
+          this.logger.warn(`定时提醒发送成功但日志更新失败: ${logError?.message}`);
+        }
       } catch (e: any) {
         failed++;
         this.logger.warn(`定时提醒发送失败 ${u.name}: ${e?.message}`);
-        await this.logMessage(u.openId, dateStr, 2, String(e?.message || e));
+        try {
+          await this.prisma.messageLog.update({
+            where: { id: logId },
+            data: { sendStatus: 2, error: String(e?.message || e).slice(0, 500) },
+          });
+        } catch (logError: any) {
+          this.logger.warn(`定时提醒失败日志更新失败: ${logError?.message}`);
+        }
       }
     }
 
@@ -253,6 +286,7 @@ export class StatsService {
       targets: targets.length,
       sent,
       failed,
+      skipped,
       recipients: targets.map((u) => u.name),
     };
   }

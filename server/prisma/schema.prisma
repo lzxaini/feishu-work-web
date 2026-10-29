@@ -170,6 +170,7 @@ model SystemConfig {
 // 9. 消息发送记录表
 model MessageLog {
   id             Int      @id @default(autoincrement())
+  autoRemindKey  String?  @unique @map("auto_remind_key") @db.VarChar(128)
   receiverOpenId String   @map("receiver_open_id") @db.VarChar(64)
   msgType        String   @map("msg_type") @db.VarChar(20)
   content        String?  @db.Text
