@@ -50,7 +50,7 @@
         </div>
       </div>
       <div class="toolbar">
-        <UserSelect v-model="newAdminOpenId" placeholder="搜索并选择用户" width="260px" />
+        <UserSelect ref="adminUserSelectRef" v-model="newAdminOpenId" placeholder="搜索并选择用户" width="260px" :system-enabled-only="false" />
         <t-button theme="primary" shape="round" @click="addAdmin">添加管理员</t-button>
       </div>
       <div class="table-wrap">
@@ -163,6 +163,7 @@ const syncing = ref(false);
 const savingConfig = ref(false);
 const admins = ref<any[]>([]);
 const newAdminOpenId = ref('');
+const adminUserSelectRef = ref<InstanceType<typeof UserSelect> | null>(null);
 const hoursLimit = ref(8);
 const holidayEnabled = ref(false);
 const remindEnabled = ref(true);
@@ -281,6 +282,7 @@ async function doSync() {
     lastSyncText.value = new Date().toLocaleString('zh-CN');
     MessagePlugin.success(`同步完成，共 ${res.count} 人`);
     loadUserList();
+    adminUserSelectRef.value?.reload();
   } finally {
     syncing.value = false;
   }

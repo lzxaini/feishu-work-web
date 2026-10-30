@@ -39,10 +39,12 @@ const props = withDefaults(
     showDepartment?: boolean;
     /** 挂载时是否自动加载第 1 页 */
     autoLoad?: boolean;
+    /** 是否只显示已启用系统的用户，默认保持原有行为 */
+    systemEnabledOnly?: boolean;
     /** 组件宽度（默认 100%） */
     width?: string;
   }>(),
-  { placeholder: '搜索并选择用户', showDepartment: false, autoLoad: true, width: '100%' },
+  { placeholder: '搜索并选择用户', showDepartment: false, autoLoad: true, systemEnabledOnly: true, width: '100%' },
 );
 
 const emit = defineEmits<{
@@ -57,6 +59,16 @@ const pageSize = 20;
 const total = ref(0);
 const searching = ref(false);
 const loadingMore = ref(false);
+let searchVersion = 0;
+
+function userParams(kw: string, pageNumber: number) {
+  return {
+    keyword: kw,
+    page: pageNumber,
+    pageSize,
+    ...(props.systemEnabledOnly ? { systemEnabled: 1 } : {}),
+  };
+}
 
 function mapUser(u: any) {
   const suffix = props.showDepartment && u.departmentName ? `（${u.departmentName}）` : '';
@@ -64,25 +76,29 @@ function mapUser(u: any) {
 }
 
 async function searchUsers(kw: string) {
+  const version = ++searchVersion;
   searching.value = true;
   keyword.value = kw || '';
   page.value = 1;
   try {
-    const res = await getUsers({ keyword: keyword.value, page: 1, pageSize, systemEnabled: 1 });
+    const res = await getUsers(userParams(keyword.value, 1));
+    if (version !== searchVersion) return;
     options.value = res.items.map(mapUser);
     total.value = res.total;
   } finally {
-    searching.value = false;
+    if (version === searchVersion) searching.value = false;
   }
 }
 
 // 下拉滚动到底部时加载下一页（追加，不清空已加载项）
 async function loadMore() {
-  if (loadingMore.value || options.value.length >= total.value) return;
+  if (searching.value || loadingMore.value || options.value.length >= total.value) return;
+  const version = searchVersion;
   loadingMore.value = true;
   try {
     const nextPage = page.value + 1;
-    const res = await getUsers({ keyword: keyword.value, page: nextPage, pageSize, systemEnabled: 1 });
+    const res = await getUsers(userParams(keyword.value, nextPage));
+    if (version !== searchVersion) return;
     options.value = [...options.value, ...res.items.map(mapUser)];
     page.value = nextPage;
   } finally {
