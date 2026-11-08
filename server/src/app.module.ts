@@ -10,6 +10,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { join } from 'path';
 import { PrismaModule } from './prisma/prisma.module';
 import { FeishuModule } from './feishu/feishu.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -25,7 +26,9 @@ import { JobsModule } from './jobs/jobs.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    // 显式指定 .env 路径：__dirname 在 dev 下为 src、线上为 dist，上一级都是 server 目录
+    // 这样无论 PM2 的 cwd 是什么都能读到 .env
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: [join(__dirname, '..', '.env'), '.env'] }),
     ScheduleModule.forRoot(),
     PrismaModule,
     FeishuModule,
