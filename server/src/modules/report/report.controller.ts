@@ -32,6 +32,11 @@ export class ReportController {
     return this.reportService.getQuota(reportDate, user);
   }
 
+  @Get('calendar')
+  calendar(@Query('month') month: string, @CurrentUser() user: JwtUser) {
+    return this.reportService.getCalendarHours(month, user.openId);
+  }
+
   /** 导出全部报工记录（仅管理员，支持日期区间过滤） */
   @UseGuards(RolesGuard)
   @Roles('admin')

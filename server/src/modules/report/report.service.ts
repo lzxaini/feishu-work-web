@@ -379,6 +379,42 @@ export class ReportService {
     };
   }
 
+  async getCalendarHours(month: string, openId: string) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || Number(month.slice(0, 4)) < 1000 || month >= '9999-12') {
+      throw new BadRequestException('月份格式应为 YYYY-MM');
+    }
+    // 包含月视图首尾显示的相邻月份日期。
+    const start = new Date(`${month}-01T00:00:00Z`);
+    const end = new Date(start);
+    start.setUTCDate(start.getUTCDate() - 6);
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    end.setUTCDate(end.getUTCDate() + 14);
+    const [limit, rows] = await Promise.all([
+      this.getHoursLimit(),
+      this.prisma.workReport.groupBy({
+        by: ['reportDate'],
+        where: {
+          userOpenId: openId,
+          reportDate: { gte: start, lt: end },
+          deleted: 0,
+          status: { in: [REPORT_STATUS.PENDING, REPORT_STATUS.APPROVED] },
+        },
+        _sum: { normalHours: true, overtimeHours: true },
+      }),
+    ]);
+    return {
+      limit,
+      days: Object.fromEntries(rows.map(({ reportDate, _sum }) => [
+        reportDate.toISOString().slice(0, 10),
+        {
+          normalHours: Number(_sum.normalHours ?? 0),
+          overtimeHours: Number(_sum.overtimeHours ?? 0),
+          totalHours: Number(_sum.normalHours?.plus(_sum.overtimeHours ?? 0) ?? _sum.overtimeHours ?? 0),
+        },
+      ])),
+    };
+  }
+
   /** 统计某日该用户已占用的普通时长合计（仅审批中/已通过计入；驳回、撤销不占用额度） */
   private async getUsedNormal(reportDate: string, openId: string): Promise<number> {
     const start = new Date(reportDate);

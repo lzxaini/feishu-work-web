@@ -39,9 +39,13 @@
             v-model="form.reportDate"
             format="YYYY-MM-DD"
             :disable-date="(d: any) => new Date(d).getTime() > Date.now()"
+            :cell="renderReportDateCell"
+            :popup-props="{ overlayClassName: 'report-calendar', onVisibleChange: onCalendarVisibleChange }"
             placeholder="选择日期"
             style="width: 100%"
             @change="checkHoliday"
+            @month-change="calendarMonth = $event.month"
+            @year-change="calendarYear = $event.year"
           />
         </t-form-item>
         </div>
@@ -133,12 +137,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { MessagePlugin, Tag } from 'tdesign-vue-next';
 import UserSelect from '../components/UserSelect.vue';
 import { getProjects } from '../api/project';
-import { createReport, isHoliday, getReportQuota } from '../api/report';
+import { createReport, isHoliday, getReportQuota, getReportCalendarHours, type ReportCalendarHours } from '../api/report';
 
 const router = useRouter();
 const saving = ref(false);
@@ -156,8 +160,7 @@ const projectTotal = ref(0);
 const projectPage = ref(1);
 const projectPageSize = 10;
 
-function todayStr() {
-  const d = new Date();
+function todayStr(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -169,6 +172,53 @@ const form = ref<any>({
   remark: '',
   approverOpenId: '',
 });
+
+const calendarVisible = ref(false);
+const calendarYear = ref(new Date().getFullYear());
+const calendarMonth = ref(new Date().getMonth());
+const calendarHours = ref<ReportCalendarHours>();
+
+function onCalendarVisibleChange(visible: boolean) {
+  if (visible) {
+    const [year, month] = (form.value.reportDate || todayStr()).split('-').map(Number);
+    calendarYear.value = year;
+    calendarMonth.value = month - 1;
+  }
+  calendarVisible.value = visible;
+}
+
+watch([calendarVisible, calendarYear, calendarMonth], async ([visible, year, month], _, onCleanup) => {
+  calendarHours.value = undefined;
+  if (!visible) return;
+  let current = true;
+  onCleanup(() => { current = false; });
+  try {
+    const result = await getReportCalendarHours(`${year}-${String(month + 1).padStart(2, '0')}`);
+    if (current) calendarHours.value = result;
+  } catch {
+    // 请求层已提示失败，日期仍可选择。
+  }
+});
+
+function renderReportDateCell(_h: typeof h, { value }: { value: string | number | Date }) {
+  const date = typeof value === 'string' ? value.slice(0, 10) : todayStr(new Date(value));
+  const summary = date <= todayStr() ? calendarHours.value : undefined;
+  const hours = summary?.days[date];
+  const status = !hours ? 'empty' : hours.normalHours >= (summary?.limit ?? Infinity) ? 'full' : 'partial';
+  const statusLabel = { empty: '未报工', full: '普通工时已报满', partial: '普通工时未报满' };
+  const normalHours = hours?.normalHours ?? 0;
+  const overtimeHours = hours?.overtimeHours ?? 0;
+  return h('span', {
+    class: ['report-date-cell', summary && `is-${status}`],
+    title: summary ? `${date} · ${statusLabel[status]} · 普通 ${normalHours} 小时 · 加班 ${overtimeHours} 小时` : undefined,
+  }, [
+    h('span', { class: 'report-date-number' }, Number(date.slice(-2))),
+    summary ? h('small', { class: 'report-date-hours' }, [
+      `${normalHours}h`,
+      ...(overtimeHours > 0 ? [h('wbr'), `+${overtimeHours}h`] : []),
+    ]) : null,
+  ]);
+}
 
 // 是否需审批：节假日 或 加班>0
 const needApproval = computed(() => holiday.value === true || form.value.overtimeHours > 0);
@@ -313,6 +363,68 @@ onMounted(async () => {
   if (form.value.reportDate) await checkHoliday(form.value.reportDate);
 });
 </script>
+
+<style>
+.report-calendar .t-date-picker__panel-date {
+  width: min(330px, calc(100vw - 24px));
+  min-width: 0;
+  padding: 12px;
+}
+
+.report-calendar .t-date-picker__table table {
+  table-layout: fixed;
+}
+
+.report-calendar .t-date-picker__cell-inner {
+  width: calc(100% - 4px);
+  height: 42px;
+  margin: 2px;
+  border-radius: 8px;
+}
+
+.report-calendar .report-date-cell {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  box-sizing: border-box;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-calendar .report-date-number {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.report-calendar .report-date-hours {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.report-calendar .is-empty { color: #9d302c; background: #fff1f0; }
+.report-calendar .is-partial { color: #7a550a; background: #fff5d7; }
+.report-calendar .is-full { color: #205f43; background: #e9f6ee; }
+
+.report-calendar .t-date-picker__cell--additional .report-date-cell {
+  opacity: 0.76;
+}
+
+.report-calendar .t-date-picker__cell:not(.t-date-picker__cell--disabled):hover .report-date-cell,
+.report-calendar .t-date-picker__cell--active .report-date-cell {
+  border-color: var(--td-brand-color);
+}
+
+.report-calendar .t-date-picker__cell--active .report-date-cell {
+  box-shadow: inset 0 0 0 1px var(--td-brand-color);
+  opacity: 1;
+}
+</style>
 
 <style scoped>
 .report-form-page {

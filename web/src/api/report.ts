@@ -9,6 +9,14 @@
  */
 import request from './request';
 
+export interface ReportCalendarHours {
+  limit: number;
+  days: Record<string, { normalHours: number; overtimeHours: number; totalHours: number }>;
+}
+
+export const getReportCalendarHours = (month: string) =>
+  request.get<ReportCalendarHours, ReportCalendarHours>('/reports/calendar', { params: { month } });
+
 export const getReports = (params?: any) => request.get<any, any>('/reports', { params });
 export const getReport = (id: number) => request.get<any, any>(`/reports/${id}`);
 export const getReportQuota = (reportDate: string) => request.get<any, any>('/reports/quota', { params: { reportDate } });
